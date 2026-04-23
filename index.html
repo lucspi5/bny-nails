@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agendamento - BNY NAIL DESIGNER</title>
+    <title>BNY NAIL DESIGNER - Agendamento</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
@@ -21,6 +21,20 @@
         label { display: block; margin-top: 15px; font-weight: bold; color: #ffffff; font-size: 14px; text-transform: uppercase; }
         input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1.5px solid #ffffff; border-radius: 10px; box-sizing: border-box; background-color: transparent; color: #ffffff !important; font-size: 16px; outline: none; }
         
+        /* Estilo para o campo de data com texto instrutivo */
+        input[type="date"]::before {
+            content: "Selecionar uma data";
+            color: #ffffff;
+            margin-right: 0.5em;
+        }
+        input[type="date"]:focus::before,
+        input[type="date"]:valid::before {
+            content: "";
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        .btn-hoje { background: #222; border: 1px solid #ffffff; color: white; padding: 8px; border-radius: 8px; margin-top: 10px; cursor: pointer; font-size: 12px; display: inline-block; }
+
         .caixa-servicos { position: relative; width: 100%; }
         .dropdown-check { background: transparent; border: 1.5px solid #ffffff; border-radius: 10px; padding: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
         .lista-opcoes { display: none; background: #111; border: 1.5px solid #333; border-radius: 10px; margin-top: 5px; position: absolute; width: 100%; z-index: 10; box-sizing: border-box; }
@@ -30,12 +44,12 @@
         .price-section { margin-top: 30px; border-top: 1px solid #333; padding-top: 20px; }
         .price-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #ffffff; margin-bottom: 20px; }
         .price-table td { border-bottom: 1px solid #333; padding: 10px; }
-        .category { background: #1a1a1a; font-weight: bold; text-align: center; text-transform: uppercase; color: #ffffff; }
+        .category { background: #1a1a1a; font-weight: bold; text-align: center; text-transform: uppercase; }
         
-        button { width: 100%; background-color: #ffffff; color: #000000; border: none; padding: 18px; margin-top: 20px; border-radius: 10px; font-size: 18px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+        button#btnAgendar { width: 100%; background-color: #ffffff; color: #000000; border: none; padding: 18px; margin-top: 20px; border-radius: 10px; font-size: 18px; cursor: pointer; font-weight: bold; text-transform: uppercase; }
     </style>
 </head>
-<body onload="checkAvailability()">
+<body onload="initApp()">
 <div class="container">
     <div class="header-logo">
         <h1 class="brand-name">BNY</h1>
@@ -54,7 +68,6 @@
             </div>
             <div id="lista" class="lista-opcoes">
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Combo: Mão e Pé" data-p="50"> Combo: Mão e Pé - R$ 50,00</div>
-                
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Mão" data-p="30"> Mão - R$ 30,00</div>
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Pé" data-p="30"> Pé - R$ 30,00</div>
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Alongamento de Gel" data-p="70"> Alongamento de Gel - R$ 70,00</div>
@@ -65,17 +78,11 @@
             </div>
         </div>
 
-        <label>Dia (Segunda a Sábado):</label>
-        <select id="diaSemana" onchange="checkAvailability()">
-            <option value="Segunda">Segunda-feira</option>
-            <option value="Terca">Terça-feira</option>
-            <option value="Quarta">Quarta-feira</option>
-            <option value="Quinta">Quinta-feira</option>
-            <option value="Sexta">Sexta-feira</option>
-            <option value="Sabado">Sábado</option>
-        </select>
+        <label>Escolha a Data:</label>
+        <input type="date" id="dataEscolhida" onchange="checkAvailability()" required>
+        <div class="btn-hoje" onclick="setHoje()">Agendar para Hoje</div>
 
-        <label>Horário (1h de duração):</label>
+        <label>Horário:</label>
         <select id="horario" required></select>
 
         <div class="price-section">
@@ -93,7 +100,7 @@
             </table>
         </div>
 
-        <button type="submit">Agendar via WhatsApp</button>
+        <button type="submit" id="btnAgendar">Agendar via WhatsApp</button>
     </form>
 </div>
 
@@ -101,6 +108,19 @@
     const firebaseConfig = { databaseURL: "https://bny-nails-default-rtdb.firebaseio.com/" };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+
+    function initApp() {
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('dataEscolhida').setAttribute('min', hoje);
+        // Carrega horários imediatamente para evitar atrasos visuais
+        checkAvailability();
+    }
+
+    function setHoje() {
+        const hoje = new Date().toISOString().split('T')[0];
+        document.getElementById('dataEscolhida').value = hoje;
+        checkAvailability();
+    }
 
     function toggleMenu() {
         const lista = document.getElementById('lista');
@@ -110,29 +130,27 @@
     function atualizarSoma() {
         const checks = document.querySelectorAll('#lista input:checked');
         const label = document.getElementById('label-servico');
-        if(checks.length > 0) {
-            label.innerText = checks.length + " serviço(s) selecionado(s)";
-        } else {
-            label.innerText = "Selecione os serviços...";
-        }
+        label.innerText = checks.length > 0 ? checks.length + " serviço(s) selecionado(s)" : "Selecione os serviços...";
     }
 
     function checkAvailability() {
-        const dia = document.getElementById('diaSemana').value;
+        const data = document.getElementById('dataEscolhida').value || "hoje_temp";
         const selectH = document.getElementById('horario');
-        const listaH = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
         
-        db.ref('agendamentos/' + dia).on('value', (snapshot) => {
-            const data = snapshot.val() || {};
+        // Seus horários limpos (conforme print)
+        const listaH = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+        
+        db.ref('agendamentos/' + data).on('value', (snapshot) => {
+            const agendados = snapshot.val() || {};
             selectH.innerHTML = "";
             listaH.forEach(h => {
                 const opt = document.createElement('option');
                 opt.value = h;
-                if (data[h]) {
+                if (agendados[h]) {
                     opt.disabled = true;
                     opt.text = h + " (Indisponível)";
                 } else {
-                    opt.text = h + " às " + (parseInt(h)+1).toString().padStart(2, '0') + ":00";
+                    opt.text = h; // Deixa apenas o horário como no print
                 }
                 selectH.appendChild(opt);
             });
@@ -142,12 +160,12 @@
     document.getElementById('formAgendamento').onsubmit = function(e) {
         e.preventDefault();
         const checks = document.querySelectorAll('#lista input:checked');
-        if (checks.length === 0) return alert("Escolha um serviço!");
-
-        const nome = document.getElementById('nome').value;
-        const dia = document.getElementById('diaSemana').value;
+        const data = document.getElementById('dataEscolhida').value;
         const horario = document.getElementById('horario').value;
-        
+        const nome = document.getElementById('nome').value;
+
+        if (checks.length === 0 || !data || !horario || !nome) return alert("Preencha tudo!");
+
         let total = 0;
         let nomes = [];
         checks.forEach(c => {
@@ -155,12 +173,17 @@
             nomes.push(c.dataset.nome);
         });
 
-        db.ref('agendamentos/' + dia + '/' + horario).set({ nome: nome, bloqueado: true });
-
-        const msg = `Olá! Quero agendar na *BNY NAIL DESIGNER*:%0A%0A*Nome:* ${nome}%0A*Serviços:* ${nomes.join(", ")}%0A*Dia:* ${dia}%0A*Horário:* ${horario}%0A%0A*VALOR TOTAL:* R$ ${total},00%0A%0A*QUAL A FORMA DE PAGAMENTO?*%0A(Responda aqui embaixo):`;
-        window.open(`https://wa.me/5531992393859?text=${msg}`, '_blank');
+        db.ref('agendamentos/' + data + '/' + horario).set({ 
+            nome: nome, 
+            servicos: nomes.join(", "),
+            valor: total,
+            status: "bloqueado" 
+        }).then(() => {
+            const dataFormatada = data.split('-').reverse().join('/');
+            const msg = `Olá! Quero agendar na *BNY NAIL DESIGNER*:%0A%0A*Nome:* ${nome}%0A*Serviços:* ${nomes.join(", ")}%0A*Data:* ${dataFormatada}%0A*Horário:* ${horario}%0A%0A*VALOR TOTAL:* R$ ${total},00`;
+            window.open(`https://wa.me/5531992393859?text=${msg}`, '_blank');
+        });
     };
 </script>
 </body>
-  </html>
-
+</html>
