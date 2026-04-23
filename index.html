@@ -1,15 +1,4 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Untitled</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -32,7 +21,6 @@
         label { display: block; margin-top: 15px; font-weight: bold; color: #ffffff; font-size: 14px; text-transform: uppercase; }
         input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1.5px solid #ffffff; border-radius: 10px; box-sizing: border-box; background-color: transparent; color: #ffffff !important; font-size: 16px; outline: none; }
         
-        /* Estilo para manter o dropdown mas permitir seleções */
         .caixa-servicos { position: relative; width: 100%; }
         .dropdown-check { background: transparent; border: 1.5px solid #ffffff; border-radius: 10px; padding: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
         .lista-opcoes { display: none; background: #111; border: 1.5px solid #333; border-radius: 10px; margin-top: 5px; position: absolute; width: 100%; z-index: 10; box-sizing: border-box; }
@@ -65,6 +53,8 @@
                 <span>▼</span>
             </div>
             <div id="lista" class="lista-opcoes">
+                <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Combo: Mão e Pé" data-p="50"> Combo: Mão e Pé - R$ 50,00</div>
+                
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Mão" data-p="30"> Mão - R$ 30,00</div>
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Pé" data-p="30"> Pé - R$ 30,00</div>
                 <div class="opcao" onclick="atualizarSoma()"><input type="checkbox" data-nome="Alongamento de Gel" data-p="70"> Alongamento de Gel - R$ 70,00</div>
@@ -172,8 +162,5 @@
     };
 </script>
 </body>
-</html>
-    
-  </body>
-  
-</html>
+  </html>
+
